@@ -1,5 +1,3 @@
-<img src="assets/icon-256.png" width="96" alt="ext4reader icon">
-
 # ext4reader
 
 Read-only browser and extractor for **ext2 / ext3 / ext4** filesystems on Windows.
