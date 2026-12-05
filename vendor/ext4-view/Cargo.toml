@@ -1,0 +1,15 @@
+[package]
+name = "ext4-view"
+version = "1.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/nicholasbishop/ext4-view-rs"
+description = "Read-only ext2/ext3/ext4 filesystem library (vendored, patched for uninitialized extents)"
+rust-version = "1.85"
+
+[features]
+std = []
+
+[dependencies]
+bitflags = "2.0.0"
+crc = "3.0.0"

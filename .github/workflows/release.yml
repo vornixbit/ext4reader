@@ -1,0 +1,66 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  portable:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build portable executable
+        run: cargo build --release --locked --bin ext4reader
+
+      - name: Package portable build
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package/assets | Out-Null
+          Copy-Item target/release/ext4reader.exe package/
+          Copy-Item README.md package/
+          Copy-Item LICENSE package/
+          Copy-Item assets/icon-256.png package/assets/
+          $hash = (Get-FileHash package/ext4reader.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  ext4reader.exe" | Set-Content package/SHA256SUMS.txt -Encoding ascii
+          Compress-Archive -Path package/* -DestinationPath ext4reader-portable-windows-x64.zip -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ext4reader-portable-windows-x64
+          path: |
+            ext4reader-portable-windows-x64.zip
+            package/ext4reader.exe
+            package/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ext4reader ${{ github.ref_name }}
+          body: |
+            Portable Windows x64 build of ext4reader.
+
+            - Single portable executable: no installer, no registry writes, no services.
+            - Read-only ext2/ext3/ext4 access.
+            - SHA-256 checksum is attached.
+          files: |
+            ext4reader-portable-windows-x64.zip
+            package/ext4reader.exe
+            package/SHA256SUMS.txt
+          fail_on_unmatched_files: true
